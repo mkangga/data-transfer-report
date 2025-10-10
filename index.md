@@ -1,5 +1,7 @@
 # Laporan Analisis Hukum: Transfer Data Lintas Batas dan Lokalisasi Data untuk Perusahaan SaaS
 
+> **Mainkan Mini Game Edukatif**: Uji pengetahuan Anda dengan permainan cepat bertema kepatuhan data di [`mini-game.html`](mini-game.html).
+
 ## Bagian 1 – Analisis Komparatif Kerangka Hukum Regional
 
 ### Uni Eropa (GDPR & Schrems II)
