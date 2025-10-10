@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Transfer Defender</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      --accent: #3559e0;
+      --accent-dark: #263d99;
+      --accent-light: #eaf0ff;
+      --text: #1f1f1f;
+      --bg: #f8f9fb;
+      --card: #ffffff;
+      --shadow: rgba(17, 24, 39, 0.15);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text: #f4f4f5;
+        --bg: #111827;
+        --card: #1e293b;
+        --accent-light: rgba(53, 89, 224, 0.2);
+        --shadow: rgba(15, 23, 42, 0.5);
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(53, 89, 224, 0.18), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    main {
+      width: min(720px, 100%);
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 30px 60px var(--shadow);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 560px;
+      color: rgba(31, 31, 31, 0.75);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      header p {
+        color: rgba(244, 244, 245, 0.7);
+      }
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--accent-light);
+      padding: 0.9rem 1.2rem;
+      border-radius: 14px;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .hud span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .question-card {
+      background: linear-gradient(135deg, rgba(53, 89, 224, 0.08), transparent 65%);
+      border-radius: 16px;
+      padding: clamp(1.4rem, 2vw, 1.8rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .question-card h2 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.6rem);
+      line-height: 1.5;
+    }
+
+    .answers {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    button.answer {
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      font-size: 1rem;
+      text-align: left;
+      background: rgba(53, 89, 224, 0.08);
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+      box-shadow: 0 10px 20px rgba(53, 89, 224, 0.1);
+    }
+
+    button.answer:hover,
+    button.answer:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(53, 89, 224, 0.18);
+    }
+
+    button.answer.correct {
+      background: rgba(34, 197, 94, 0.18);
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.24);
+    }
+
+    button.answer.wrong {
+      background: rgba(244, 63, 94, 0.18);
+      box-shadow: 0 10px 24px rgba(244, 63, 94, 0.24);
+    }
+
+    .cta {
+      display: flex;
+      justify-content: center;
+      margin-top: 1.5rem;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    button.primary {
+      border: none;
+      background: var(--accent);
+      color: white;
+      padding: 0.8rem 1.6rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 16px 30px rgba(53, 89, 224, 0.35);
+    }
+
+    button.primary:hover,
+    button.primary:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 36px rgba(53, 89, 224, 0.4);
+      background: var(--accent-dark);
+      outline: none;
+    }
+
+    .summary {
+      text-align: center;
+      margin-top: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 14px;
+      background: rgba(53, 89, 224, 0.07);
+      display: none;
+    }
+
+    .summary.visible {
+      display: block;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(53, 89, 224, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #7f9ef4);
+      transition: width 0.4s ease;
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.92rem;
+      color: rgba(31, 31, 31, 0.6);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      footer {
+        color: rgba(244, 244, 245, 0.55);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Data Transfer Defender</h1>
+      <p>
+        Uji refleks kepatuhan Anda! Jawab secepat mungkin untuk menjaga skor kepercayaan pelanggan
+        tetap tinggi.
+      </p>
+    </header>
+
+    <div class="hud">
+      <span>🔥 Kombo: <strong id="combo">0×</strong></span>
+      <span>⭐ Skor: <strong id="score">0</strong></span>
+      <span>⏱️ Waktu: <strong id="timer">60s</strong></span>
+    </div>
+
+    <div class="question-card">
+      <div class="progress-bar" aria-hidden="true">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+      <h2 id="question">Tekan "Mulai" untuk memulai misi.</h2>
+    </div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="cta">
+      <button class="primary" id="start">Mulai</button>
+      <button class="primary" id="restart" hidden>Ulangi</button>
+    </div>
+
+    <section class="summary" id="summary" aria-live="polite"></section>
+
+    <footer>
+      Adaptasi dari laporan kepatuhan transfer data lintas batas untuk perusahaan SaaS.
+    </footer>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        prompt:
+          "Klien UE ingin memindahkan data pelanggan ke cabang AS. Mekanisme mana yang wajib setelah Schrems II?",
+        options: [
+          { text: "Mengandalkan Privacy Shield lama", correct: false },
+          { text: "Standard Contractual Clauses plus Transfer Impact Assessment", correct: true },
+          { text: "Mengirim data melalui email terenkripsi saja", correct: false },
+          { text: "Meminta otoritas UE melakukan transfer", correct: false }
+        ],
+        fact:
+          "Sejak Privacy Shield dibatalkan, perusahaan harus menggunakan SCC dan melakukan TIA sebelum transfer."
+      },
+      {
+        prompt:
+          "Perusahaan memproses 1,2 juta data warga Tiongkok. Apa kewajiban utama sebelum mentransfer ke luar negeri?",
+        options: [
+          { text: "Menggunakan pengecualian kepentingan vital", correct: false },
+          { text: "Menyimpan data di luar negeri terlebih dahulu", correct: false },
+          { text: "Lulus penilaian keamanan CAC untuk data penting", correct: true },
+          { text: "Cukup mendapatkan persetujuan satu kali", correct: false }
+        ],
+        fact:
+          "PIPL dan peraturan CAC mewajibkan penilaian keamanan bila memproses data penting atau >1 juta individu."
+      },
+      {
+        prompt:
+          "Apa pendekatan dasar DPDP India terkait transfer lintas batas?",
+        options: [
+          { text: "Mengizinkan transfer kecuali negara masuk daftar terlarang", correct: true },
+          { text: "Melarang semua transfer kecuali dalam keadaan darurat", correct: false },
+          { text: "Memerlukan keputusan kecukupan dari UE", correct: false },
+          { text: "Mengharuskan data disimpan di India selamanya", correct: false }
+        ],
+        fact:
+          "DPDP memakai negative list: transfer diperbolehkan kecuali negara ada di daftar dilarang pemerintah."
+      },
+      {
+        prompt:
+          "Untuk mendapatkan fleksibilitas intra-grup lintas negara, mekanisme mana yang disahkan regulator UE dan Brasil?",
+        options: [
+          { text: "Binding Corporate Rules", correct: true },
+          { text: "Non-disclosure agreement sederhana", correct: false },
+          { text: "Lisensi impor data", correct: false },
+          { text: "Sertifikasi keamanan ISO", correct: false }
+        ],
+        fact:
+          "BCR memberikan standar internal dan harus disetujui otoritas, cocok untuk grup multinasional."
+      },
+      {
+        prompt:
+          "Apa kontrol teknis yang membantu memenuhi kewajiban pasca-Schrems II?",
+        options: [
+          { text: "Enkripsi end-to-end dan pseudonimisasi", correct: true },
+          { text: "Menghapus semua log akses", correct: false },
+          { text: "Memberi akses penuh ke vendor cloud", correct: false },
+          { text: "Menonaktifkan MFA untuk mempercepat transfer", correct: false }
+        ],
+        fact:
+          "Kontrol tambahan seperti enkripsi kuat direkomendasikan ketika menggunakan SCC ke negara berisiko."
+      }
+    ];
+
+    let timerId = null;
+    let remaining = 60;
+    let score = 0;
+    let combo = 0;
+    let streak = 0;
+    let askedQuestions = [];
+    let acceptingInput = false;
+
+    const comboEl = document.getElementById("combo");
+    const scoreEl = document.getElementById("score");
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const progressEl = document.getElementById("progress");
+    const summaryEl = document.getElementById("summary");
+    const startBtn = document.getElementById("start");
+    const restartBtn = document.getElementById("restart");
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function resetGame() {
+      remaining = 60;
+      score = 0;
+      combo = 0;
+      streak = 0;
+      askedQuestions = [];
+      summaryEl.classList.remove("visible");
+      summaryEl.textContent = "";
+      updateHud();
+      timerEl.textContent = `${remaining}s`;
+      progressEl.style.width = "0%";
+      answersEl.innerHTML = "";
+      questionEl.textContent = "Misi baru dimulai. Siap?";
+      restartBtn.hidden = true;
+      startBtn.hidden = false;
+    }
+
+    function pickQuestion() {
+      if (askedQuestions.length === QUESTIONS.length) {
+        askedQuestions = [];
+      }
+      let index;
+      do {
+        index = Math.floor(Math.random() * QUESTIONS.length);
+      } while (askedQuestions.includes(index));
+
+      askedQuestions.push(index);
+      return QUESTIONS[index];
+    }
+
+    function askQuestion() {
+      const { prompt, options } = pickQuestion();
+      questionEl.textContent = prompt;
+      answersEl.innerHTML = "";
+      acceptingInput = true;
+
+      shuffle([...options]).forEach((option) => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.textContent = option.text;
+        btn.dataset.correct = option.correct;
+        btn.addEventListener("click", () => handleAnswer(btn, option));
+        answersEl.appendChild(btn);
+      });
+
+      progressEl.style.width = `${(askedQuestions.length / QUESTIONS.length) * 100}%`;
+    }
+
+    function handleAnswer(button, option) {
+      if (!acceptingInput) return;
+      acceptingInput = false;
+      const buttons = answersEl.querySelectorAll("button.answer");
+      buttons.forEach((btn) => (btn.disabled = true));
+
+      if (option.correct) {
+        button.classList.add("correct");
+        streak += 1;
+        combo = Math.min(combo + 1, 5);
+        const bonus = 50 * combo;
+        score += 200 + bonus;
+        remaining = Math.min(remaining + 3, 90);
+        feedback(`Jawaban tepat! +${200 + bonus} poin, +3s waktu.`);
+      } else {
+        button.classList.add("wrong");
+        streak = 0;
+        combo = 0;
+        score = Math.max(0, score - 100);
+        remaining = Math.max(remaining - 5, 0);
+        const correctBtn = [...buttons].find((btn) => btn.dataset.correct === "true");
+        if (correctBtn) correctBtn.classList.add("correct");
+        feedback("Kurang tepat! -5s waktu. Fokus kembali!");
+      }
+
+      updateHud();
+
+      setTimeout(() => {
+        if (remaining <= 0) {
+          endGame();
+        } else {
+          askQuestion();
+        }
+      }, 900);
+    }
+
+    function feedback(message) {
+      summaryEl.textContent = message;
+      summaryEl.classList.add("visible");
+      setTimeout(() => summaryEl.classList.remove("visible"), 1600);
+    }
+
+    function updateHud() {
+      comboEl.textContent = `${combo}×`;
+      scoreEl.textContent = score;
+      timerEl.textContent = `${Math.max(remaining, 0)}s`;
+    }
+
+    function tick() {
+      remaining -= 1;
+      updateHud();
+      if (remaining <= 0) {
+        endGame();
+      }
+    }
+
+    function startTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+      }
+      timerId = setInterval(tick, 1000);
+    }
+
+    function startGame() {
+      resetGame();
+      startBtn.hidden = true;
+      restartBtn.hidden = false;
+      summaryEl.textContent = "Jawab pertanyaan sebanyak mungkin dalam 60 detik!";
+      summaryEl.classList.add("visible");
+      setTimeout(() => summaryEl.classList.remove("visible"), 2000);
+      askQuestion();
+      startTimer();
+    }
+
+    function endGame() {
+      clearInterval(timerId);
+      timerId = null;
+      acceptingInput = false;
+      answersEl.querySelectorAll("button.answer").forEach((btn) => (btn.disabled = true));
+      const rank = score > 1200 ? "Ahli" : score > 700 ? "Konsultan" : "Pemula";
+      summaryEl.innerHTML = `
+        <h3>Misi Selesai!</h3>
+        <p>Skor akhir: <strong>${score}</strong></p>
+        <p>Peringkat Anda: <strong>${rank}</strong></p>
+        <p>
+          Tingkatkan skor dengan menjawab lebih cepat dan menjaga kombo. Ingat, kombinasi kontrol teknis,
+          kontrak, dan penilaian hukum menjaga transfer data tetap patuh.
+        </p>
+      `;
+      summaryEl.classList.add("visible");
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+
+    resetGame();
+  </script>
+</body>
+</html>
